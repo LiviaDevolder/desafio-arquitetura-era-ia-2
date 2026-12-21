@@ -19,7 +19,7 @@ def normalize(question: str) -> str:
 
 
 def fingerprint(tenant_id: str, index_version: str, prompt_version: str) -> str:
-    parts = [tenant_id, index_version, prompt_version, config.CHAT_MODEL, config.EMBEDDING_MODEL]
+    parts = [prompt_version, config.CHAT_MODEL, config.EMBEDDING_MODEL]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
