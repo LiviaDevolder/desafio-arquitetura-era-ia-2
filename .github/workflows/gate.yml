@@ -16,6 +16,11 @@ jobs:
           docker compose up -d --build --wait
       - name: Gate de qualidade
         run: python3 evals/gate.py
+      # Redação no Collector e data e hora no prompt só são observáveis com conteúdo no trace.
+      - name: Telemetria em development
+        run: |
+          APP_ENV=development docker compose up -d --wait
+          python3 evals/suite.py --only inc06
       - name: Logs em caso de falha
         if: failure()
         run: docker compose logs --no-color --tail 200

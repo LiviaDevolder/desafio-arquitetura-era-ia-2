@@ -24,4 +24,4 @@ Opção 4. O system prompt é o manual, sem interpolação (cerca de 1.440 token
 
 ## Evidência
 
-Item `inc04-prefixo-no-cache-do-provider`: na baseline a segunda chamada tem `cached_tokens: 0`; na main, 1.024 ou mais. Em `development`, o atributo `gen_ai.input.messages` mostra `DATA E HORA ATUAL` na mensagem do usuário (item `inc06-conteudo-conforme-o-ambiente` confere quando a suíte roda nesse ambiente).
+Item `inc04-prefixo-no-cache-do-provider`: na baseline a segunda chamada tem `cached_tokens: 0`; na main, 1.024 ou mais. Em `development`, o atributo `gen_ai.input.messages` mostra `DATA E HORA ATUAL` na mensagem do usuário (item `inc06-conteudo-conforme-o-ambiente` confere nesse ambiente, num passo próprio do CI).

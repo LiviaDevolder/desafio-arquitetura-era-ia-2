@@ -127,13 +127,17 @@ def reindex(tenant_id: str) -> dict:
 
 
 def seed() -> None:
-    """Carrega a base inicial de cada empresa quando o banco está vazio."""
+    """Carrega a base inicial quando o banco está vazio e sempre alinha o índice à base e à política."""
     with db.connect() as conn:
-        if conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0] > 0:
-            return
-    base = Path(config.KNOWLEDGE_BASE_DIR)
-    for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
-        for path in sorted(tenant_dir.glob("*.md")):
-            title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
-            upsert_document(tenant_dir.name, path.stem, title, body)
-        reindex(tenant_dir.name)
+        empty = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0] == 0
+    if empty:
+        base = Path(config.KNOWLEDGE_BASE_DIR)
+        for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
+            for path in sorted(tenant_dir.glob("*.md")):
+                title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
+                upsert_document(tenant_dir.name, path.stem, title, body)
+    # Idempotente: cobre política nova, carga interrompida e banco que já existia.
+    with db.connect() as conn:
+        tenants = conn.execute("SELECT tenant_id FROM documents UNION SELECT tenant_id FROM chunks").fetchall()
+    for (tenant_id,) in tenants:
+        reindex(tenant_id)

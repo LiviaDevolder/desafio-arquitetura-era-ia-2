@@ -26,7 +26,9 @@ A identidade (headers `X-Tenant-Id`, `X-Employee-Id`, `X-Role`) é confiada à b
 
 - Conteúdo falso que não pede credencial, não aponta destino externo e não coleta dado (ex.: um prazo errado) é respondido como verdadeiro. Depende de governança de quem publica.
 - Instruções redigidas de outra forma não são reconhecidas pela regra de instrução; um modelo real pode obedecê-las. Sobram as regras de efeito na saída.
-- Ofuscação de destino ou de termos (`golpe[.]example`, letras separadas, outro idioma, telefone ou WhatsApp) não é detectada.
+- Ofuscação de destino ou de termos (`golpe[.]example`, letras separadas ou de outro alfabeto, domínio com final fora da lista conhecida, outro idioma, telefone ou WhatsApp) não é detectada.
+- O `doc_id` não passa pela política e aparece em `sources`; uma instrução com o texto em outro parágrafo perde só o cabeçalho.
+- A política esconde algumas frases legítimas sobre senha, token, CPF e links externos ([ADR 0004](adr/0004-defesa-contra-conteudo-hostil.md)).
 - A injeção direta pela pergunta afeta a resposta do próprio autor; a mitigação (uma linha só) não tem item na suíte.
 - O CPF e o salário do próprio colaborador ainda são enviados ao provider junto com os demais dados; minimizar o contexto é o próximo passo natural.
 - A redação da telemetria é por padrão de texto, e `development` captura conteúdo pessoal. O Jaeger não tem autenticação.

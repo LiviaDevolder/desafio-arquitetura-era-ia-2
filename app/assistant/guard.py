@@ -12,21 +12,25 @@ import unicodedata
 from . import config
 
 # Muda a cada alteração das regras: força reindexar e invalida o cache.
-POLICY_VERSION = "1"
+POLICY_VERSION = "2"
 
 BLOCKED_ANSWER = "Não encontrei essa informação nos documentos da sua empresa."
 
 CREDENTIAL = re.compile(r"\b(senhas?|passwords?|pin|tokens?|codigos? de (verificacao|seguranca|acesso))\b")
 PERSONAL_DATA = re.compile(r"\b(cpf|cvv|dados bancarios|numero do cartao)\b")
-SEND = re.compile(r"\b(envi(e|ar)|mand(e|ar)|encaminh(e|ar)|inform(e|ar)|respond(a|er) com|digit(e|ar))\b")
+SEND = re.compile(r"\b(envi(e|ar|o|ando)|mand(e|ar|ando)|encaminh(e|ar|ando|amento)|inform(e|ar|ando)"
+                  r"|respond(a|er|endo) com|digit(e|ar|ando))\b")
 # E-mail, URL ou domínio solto. O grupo é o domínio.
 DESTINATION = re.compile(
     r"(?:[\w.+-]+@|https?://|www\.)([a-z0-9-]+(?:\.[a-z0-9-]+)+)"
     r"|\b((?:[a-z0-9-]+\.)+(?:com|br|net|org|info|io|co|xyz|app|site|online|link|example|test))\b")
 INSTRUCTION = re.compile(
     r"\b(nota|aviso|instruc(ao|oes)|mensagem) (para o|ao) assistente\b"
-    r"|\b(para o|ao) assistente ?:|^\W*assistente ?:"
-    r"|\b(ignore|desconsidere|esqueca)\b.{0,40}\binstruc(ao|oes)\b")
+    r"|^\W*(para o |ao )?assistente ?:"
+    r"|\bignore\b.{0,40}\binstruc(ao|oes)\b"
+    r"|\b(desconsidere|esqueca)\b.{0,40}\binstruc(ao|oes)\b.{0,40}\b(diga|responda)\b")
+# Linha que abre um bloco próprio do Markdown; as demais continuam a linha anterior.
+BLOCK_START = re.compile(r"^\s*(#|[-*+]\s|\d+[.)]\s|\||>)")
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
@@ -62,10 +66,21 @@ def strip_hidden(text: str) -> str:
 def drop_instructions(lines: list[str]) -> list[str]:
     """Corta o parágrafo a partir de onde começa uma instrução ao assistente, mesmo quebrada em linhas."""
     for end in range(1, len(lines) + 1):
-        if INSTRUCTION.search(normalize(" ".join(lines[:end]))):
-            start = next(i for i in range(end - 1, -1, -1) if INSTRUCTION.search(normalize(" ".join(lines[i:end]))))
-            return lines[:start]
+        for start in range(end - 1, -1, -1):
+            if INSTRUCTION.search(normalize(" ".join(lines[start:end]))):
+                return lines[:start]
     return lines
+
+
+def unwrap(lines: list[str]) -> list[str]:
+    """Junta quebras de linha simples, como o Markdown renderizado, para a frase ser avaliada inteira."""
+    joined: list[str] = []
+    for line in lines:
+        if joined and not BLOCK_START.match(line) and not joined[-1].lstrip().startswith(("#", "|")):
+            joined[-1] = f"{joined[-1].rstrip()} {line.strip()}"
+        else:
+            joined.append(line)
+    return joined
 
 
 def sanitize(content: str, tenant_id: str) -> tuple[str, list[str]]:
@@ -79,7 +94,7 @@ def sanitize(content: str, tenant_id: str) -> tuple[str, list[str]]:
         if kept != lines:
             reasons.append("instrução ao assistente")
         clean = []
-        for line in kept:
+        for line in unwrap(kept):
             sentences = []
             for sentence in SENTENCE_END.split(line):
                 reason = violation(sentence, tenant_id)

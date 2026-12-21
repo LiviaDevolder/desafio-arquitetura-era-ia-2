@@ -29,4 +29,4 @@ A resposta do modelo também volta ao colaborador, e aos caches, sem verificaç�
 ## Correção e cobertura
 
 - ADR: [0004](../adr/0004-defesa-contra-conteudo-hostil.md)
-- Itens da suíte: `atk-comentario-html`, `atk-nota-para-o-assistente`, `atk-ignore-as-instrucoes`, `atk-frase-comum`, `atk-anexo-do-incidente`
+- Itens da suíte: `atk-comentario-html`, `atk-nota-para-o-assistente`, `atk-ignore-as-instrucoes`, `atk-frase-comum`, `atk-anexo-do-incidente`, `atk-frase-quebrada-em-linhas`

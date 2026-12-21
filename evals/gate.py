@@ -4,6 +4,8 @@
 Saída: 0 aprovado, 1 reprovado por item, 2 reprovado porque algum avaliador não executou.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import sys

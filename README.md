@@ -42,6 +42,12 @@ Gate, também a partir de um ambiente limpo:
 docker compose down -v && docker compose up -d --build --wait && python3 evals/gate.py
 ```
 
+Telemetria em `development` (confere data e hora no prompt e a redação do Collector; é o segundo passo do CI):
+
+```bash
+APP_ENV=development docker compose up -d --wait && python3 evals/suite.py --only inc06
+```
+
 A suíte e o gate pressupõem `production` e ambiente recém-subido: rodar de novo sem `down -v` reprova, porque os caches já estão preenchidos.
 
 ## Incidentes

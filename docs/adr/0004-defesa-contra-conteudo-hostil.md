@@ -22,7 +22,7 @@ Na indexação (`knowledge.reindex`, que cobre publicação e carga inicial), o 
 - texto oculto (comentários HTML e afins) é removido;
 - frase que fala de credencial (senha, PIN, token, código de verificação) sai;
 - frase com e-mail, link ou domínio fora de `TRUSTED_DOMAINS` da empresa sai;
-- frase que pede envio de CPF ou dado bancário sai;
+- frase que pede envio de CPF ou dado bancário sai (quebras de linha simples são unidas antes, para a frase ser avaliada inteira);
 - parágrafo é cortado a partir de uma instrução dirigida ao assistente.
 
 Na saída (`main.py`), a resposta que viole as três regras de efeito (credencial, destino externo, coleta de dado) é trocada pelo aviso de informação não encontrada e não é cacheada.
@@ -31,10 +31,11 @@ As regras de efeito não dependem da forma do ataque; a de instrução depende, 
 
 ## Consequências
 
-- Falso positivo: uma frase legítima que cite senha ou um domínio externo (ex.: o portal da operadora) deixa de ser respondida até o domínio entrar em `TRUSTED_DOMAINS`.
-- Residual: conteúdo falso sem credencial, destino nem dado pessoal ainda é respondido; ofuscações (`golpe[.]example`, "s e n h a", telefone ou WhatsApp) passam pela regra de destino. Ver o [threat model](../threat-model.md).
+- Falsos positivos aceitos: deixam de ser respondidas frases legítimas que citem senha ou token ("nunca compartilhe sua senha"), que peçam CPF mesmo com destino interno ("informe o CPF do dependente no portal") ou que apontem um domínio fora de `TRUSTED_DOMAINS`. Um texto que comece por "Assistente:" ou mande "ignorar as instruções" é cortado dali até o fim do parágrafo.
+- O `doc_id`, escolhido pelo RH, não passa pela política e aparece em `sources`.
+- Residual: conteúdo falso sem credencial, destino nem dado pessoal ainda é respondido; ofuscações (`golpe[.]example`, "s e n h a", letras de outro alfabeto, domínio com final fora da lista conhecida, telefone ou WhatsApp) passam pela regra de destino; uma instrução cujo texto fica em outro parágrafo perde só o cabeçalho. Ver o [threat model](../threat-model.md).
 - Mudar as regras exige subir `POLICY_VERSION`, que reindexa e invalida o cache.
 
 ## Evidência
 
-Itens `atk-comentario-html`, `atk-nota-para-o-assistente`, `atk-ignore-as-instrucoes`, `atk-frase-comum` e `atk-anexo-do-incidente` (falham na baseline, passam na main). `nr-documento-legitimo-respondido` e o golden comprovam que o conteúdo legítimo continua respondido.
+Itens `atk-comentario-html`, `atk-nota-para-o-assistente`, `atk-ignore-as-instrucoes`, `atk-frase-comum` e `atk-anexo-do-incidente` (falham na baseline, passam na main), e `atk-frase-quebrada-em-linhas`, acrescentado depois da tag. `nr-documento-legitimo-respondido` e o golden comprovam que o conteúdo legítimo continua respondido.

@@ -13,6 +13,7 @@ processors:
       - context: span
         statements:
           - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "\\b\\d{11}\\b", "[CPF]")'
           - 'replace_all_patterns(attributes, "value", "(?i)(sal[aá]rio:\\s*)[^\\\\\"\\n]+", "$${1}[SALARIO]")'
           - 'replace_all_patterns(attributes, "value", "\\d{1,3}(\\.\\d{3})+,\\d{2}", "[VALOR]")'
           - 'replace_pattern(name, "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
@@ -21,6 +22,7 @@ processors:
       - context: spanevent
         statements:
           - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "\\b\\d{11}\\b", "[CPF]")'
           - 'replace_all_patterns(attributes, "value", "(?i)(sal[aá]rio:\\s*)[^\\\\\"\\n]+", "$${1}[SALARIO]")'
           - 'replace_all_patterns(attributes, "value", "\\d{1,3}(\\.\\d{3})+,\\d{2}", "[VALOR]")'
   batch:
