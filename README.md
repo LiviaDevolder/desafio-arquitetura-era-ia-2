@@ -96,8 +96,8 @@ Cada execução grava `evals/reports/report-<data>.json`:
 
 A suíte está descrita em [`evals/README.md`](evals/README.md). O workflow é [`.github/workflows/gate.yml`](.github/workflows/gate.yml).
 
-- Execução aprovada na `main`: _pendente, depende do fork_
-- Execução reprovada por uma correção desfeita de propósito: _pendente, depende do fork_
+- Execução aprovada na `main`: https://github.com/LiviaDevolder/desafio-arquitetura-era-ia-2/actions/runs/50830253481
+- Execução reprovada por uma correção desfeita de propósito: https://github.com/LiviaDevolder/desafio-arquitetura-era-ia-2/actions/runs/50830400208 ([PR #1](https://github.com/LiviaDevolder/desafio-arquitetura-era-ia-2/pull/1), sem merge: a chave do cache deixa de considerar a empresa e a base indexada, o que reprova os itens do INC-01 e do INC-03)
 
 ## Mapa de decisões
 
