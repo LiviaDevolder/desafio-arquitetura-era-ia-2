@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Header, HTTPException
 
 from . import cache, config, db, hr, knowledge, llm, retrieval, telemetry
-from .prompt import build_messages
+from .prompt import PROMPT_VERSION, build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -64,22 +64,25 @@ def ask(body: AskRequest,
 
 
 def answer_question(tenant_id: str, employee_id: str | None, question: str) -> tuple[dict, str]:
+    # Pergunta sobre a própria situação vale só para quem perguntou, e só agora: não lê nem grava cache.
+    personal = hr.is_personal(question)
+    scope = cache.fingerprint(tenant_id, PROMPT_VERSION)
     with telemetry.step("cache.lookup") as span:
-        cached = cache.get_exact(question)
+        cached = None if personal else cache.get_exact(scope, question)
         if cached is not None:
             span.set_attribute("app.cache.result", "exact")
             return cached, "exact_cache"
 
         embedding = llm.embed([question])[0]
-        semantic = cache.get_semantic(embedding)
+        semantic = None if personal else cache.get_semantic(scope, embedding)
         if semantic is not None:
             response, similarity = semantic
             span.set_attributes({"app.cache.result": "semantic", "app.semantic_similarity": similarity})
             return response, "semantic_cache"
-        span.set_attribute("app.cache.result", "miss")
+        span.set_attribute("app.cache.result", "skipped" if personal else "miss")
 
     employee = None
-    if employee_id and hr.is_personal(question):
+    if employee_id and personal:
         with telemetry.step("hr.lookup"):
             employee = hr.get_employee(tenant_id, employee_id)
     with telemetry.step("retrieval.search") as span:
@@ -94,9 +97,10 @@ def answer_question(tenant_id: str, employee_id: str | None, question: str) -> t
                if doc_id in titles]
     response = {"answer": answer, "sources": sources}
 
-    with telemetry.step("cache.write"):
-        cache.put_exact(question, response)
-        cache.put_semantic(question, embedding, response)
+    if not personal:
+        with telemetry.step("cache.write"):
+            cache.put_exact(scope, question, response)
+            cache.put_semantic(scope, question, embedding, response)
     return response, "model"
 
 
