@@ -3,8 +3,9 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
+from opentelemetry import trace
 
-from . import cache, config, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, config, db, guard, hr, knowledge, llm, retrieval, telemetry
 from .prompt import PROMPT_VERSION, build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -96,6 +97,11 @@ def answer_question(tenant_id: str, employee_id: str | None, question: str) -> t
     sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
                if doc_id in titles]
     response = {"answer": answer, "sources": sources}
+
+    blocked = guard.check_answer(answer, tenant_id)
+    if blocked:
+        trace.get_current_span().set_attribute("app.guard.blocked", blocked)
+        return {"answer": guard.BLOCKED_ANSWER, "sources": []}, "model"
 
     if not personal:
         with telemetry.step("cache.write"):

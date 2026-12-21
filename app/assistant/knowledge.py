@@ -5,7 +5,7 @@ import json
 import logging
 from pathlib import Path
 
-from . import config, db, llm
+from . import config, db, guard, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -97,12 +97,20 @@ def reindex(tenant_id: str) -> dict:
         with db.connect() as conn:
             conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = ANY(%s)", (tenant_id, removed))
 
-    summary = {"indexed": [], "unchanged": [], "removed": removed}
-    for doc_id, title, content, doc_hash in documents:
+    summary = {"indexed": [], "unchanged": [], "removed": removed, "filtered": {}}
+    for doc_id, title, content, content_hash_ in documents:
+        doc_hash = f"{content_hash_}:{guard.POLICY_VERSION}"
         if indexed.get(doc_id) == doc_hash:
             summary["unchanged"].append(doc_id)
             continue
-        pieces = chunk(title, content)
+        # Só o que passa pela política vira trecho; o documento original continua guardado para o RH.
+        safe_content, reasons = guard.sanitize(content, tenant_id)
+        safe_title, title_reasons = guard.sanitize(title, tenant_id)
+        if safe_title != title:
+            title = doc_id
+        if reasons or title_reasons:
+            summary["filtered"][doc_id] = sorted(set(reasons + title_reasons))
+        pieces = chunk(title, safe_content)
         vectors = llm.embed(pieces) if pieces else []
         # A troca dos trechos de um documento é atômica: nunca há versão pela metade no índice.
         with db.connect() as conn, conn.transaction():

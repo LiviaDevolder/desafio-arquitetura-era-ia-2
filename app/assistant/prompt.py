@@ -3,7 +3,7 @@
 import hashlib
 from datetime import datetime, timedelta, timezone
 
-from . import config
+from . import config, guard
 
 BRT = timezone(timedelta(hours=-3))
 
@@ -65,7 +65,7 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 
 
 # Muda junto com o manual: resposta gerada com um prompt antigo não é reaproveitada.
-PROMPT_VERSION = hashlib.sha256(MANUAL.encode()).hexdigest()[:12]
+PROMPT_VERSION = hashlib.sha256(f"{MANUAL}{guard.POLICY_VERSION}".encode()).hexdigest()[:12]
 
 
 def employee_block(employee: dict) -> str:

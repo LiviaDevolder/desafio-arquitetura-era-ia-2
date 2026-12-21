@@ -1,5 +1,12 @@
 # Changelog do assistente
 
+## 2026-12-21
+- Cache de respostas separado por empresa, base indexada, prompt e modelo; perguntas sobre a própria situação não usam cache (INC-01, INC-02).
+- A data e a hora passam para a mensagem do usuário; o system prompt fica estático para o cache do provider (INC-04). O modelo continua recebendo as duas em toda chamada.
+- A reindexação apaga os trechos de documentos removidos (INC-03).
+- Política de conteúdo na indexação e na saída (INC-05).
+- Traces passam pelo OpenTelemetry Collector, com redação de CPF e salário; conteúdo só é capturado em development (INC-06).
+
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.
 
