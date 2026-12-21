@@ -66,7 +66,7 @@ def ask(body: AskRequest,
 def answer_question(tenant_id: str, employee_id: str | None, question: str) -> tuple[dict, str]:
     # Pergunta sobre a própria situação vale só para quem perguntou, e só agora: não lê nem grava cache.
     personal = hr.is_personal(question)
-    scope = cache.fingerprint(tenant_id, PROMPT_VERSION)
+    scope = cache.fingerprint(tenant_id, knowledge.index_version(tenant_id), PROMPT_VERSION)
     with telemetry.step("cache.lookup") as span:
         cached = None if personal else cache.get_exact(scope, question)
         if cached is not None:

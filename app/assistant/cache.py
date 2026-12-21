@@ -1,7 +1,7 @@
 """Cache de respostas: exato (chave pela pergunta) e semântico (pgvector).
 
 Toda entrada pertence a um fingerprint: a assinatura de tudo de que a resposta depende além da
-pergunta. Mudou a empresa, o prompt ou o modelo, a entrada antiga deixa de ser alcançável.
+pergunta. Mudou a empresa, a base indexada dela, o prompt ou o modelo, a entrada antiga deixa de ser alcançável.
 Respostas que usaram dados do colaborador não são gravadas (decisão em main.py).
 """
 
@@ -18,8 +18,8 @@ def normalize(question: str) -> str:
     return re.sub(r"\s+", " ", question).strip().lower()
 
 
-def fingerprint(tenant_id: str, prompt_version: str) -> str:
-    parts = [tenant_id, prompt_version, config.CHAT_MODEL, config.EMBEDDING_MODEL]
+def fingerprint(tenant_id: str, index_version: str, prompt_version: str) -> str:
+    parts = [tenant_id, index_version, prompt_version, config.CHAT_MODEL, config.EMBEDDING_MODEL]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
