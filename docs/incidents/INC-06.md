@@ -28,5 +28,5 @@ span.set_attribute("app.answer", answer)
 
 ## Correção e cobertura
 
-- ADR: @ADR6
-- Itens da suíte: @ITENS6
+- ADR: [0005](../adr/0005-politica-de-telemetria.md)
+- Itens da suíte: `inc06-cpf-e-salario-fora-do-trace`, `inc06-conteudo-conforme-o-ambiente`

@@ -28,5 +28,5 @@ def system_prompt() -> str:
 
 ## Correção e cobertura
 
-- ADR: @ADR4
-- Itens da suíte: @ITENS4
+- ADR: [0003](../adr/0003-prompt-estavel-para-cache-do-provider.md)
+- Itens da suíte: `inc04-prefixo-no-cache-do-provider`

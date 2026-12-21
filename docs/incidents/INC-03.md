@@ -36,5 +36,5 @@ E os caches (`cache.py`) não têm nenhuma relação com a versão da base: a re
 
 ## Correção e cobertura
 
-- ADR: @ADR3
-- Itens da suíte: @ITENS3
+- ADR: [0002](../adr/0002-invalidacao-dos-derivados.md)
+- Itens da suíte: `inc03-documento-revogado`, `inc03-documento-alterado`

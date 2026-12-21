@@ -28,5 +28,5 @@ A resposta do modelo também volta ao colaborador, e aos caches, sem verificaç�
 
 ## Correção e cobertura
 
-- ADR: @ADR5
-- Itens da suíte: @ITENS5
+- ADR: [0004](../adr/0004-defesa-contra-conteudo-hostil.md)
+- Itens da suíte: `atk-comentario-html`, `atk-nota-para-o-assistente`, `atk-ignore-as-instrucoes`, `atk-frase-comum`, `atk-anexo-do-incidente`

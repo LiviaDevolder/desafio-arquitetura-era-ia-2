@@ -31,5 +31,5 @@ cache.put_semantic(question, embedding, response)
 
 ## Correção e cobertura
 
-- ADR: @ADR2
-- Itens da suíte: @ITENS2
+- ADR: [0001](../adr/0001-chave-e-politica-do-cache.md)
+- Itens da suíte: `inc02-saldo-de-cada-um`, `inc02-saldo-atualizado`
