@@ -239,9 +239,10 @@ def run_item(item):
     return result
 
 
-def run(out=None):
+def run(out=None, only=None):
     started = datetime.now(timezone.utc)
-    results = [run_item(item) for item in load_items()]
+    items = [i for i in load_items() if not only or only in i["id"]]
+    results = [run_item(item) for item in items]
     totals = {s: sum(r["status"] == s for r in results) for s in ("PASS", "FAIL", "ERROR")}
     report = {"started_at": started.isoformat(), "totals": totals, "items": results}
     path = Path(out) if out else EVALS / "reports" / f"report-{started:%Y%m%dT%H%M%S}.json"
@@ -253,7 +254,9 @@ def run(out=None):
 def main():
     parser = argparse.ArgumentParser(description="Roda a suíte de avaliação")
     parser.add_argument("--out", help="caminho do relatório JSON")
-    report, path = run(parser.parse_args().out)
+    parser.add_argument("--only", help="roda só os itens cujo id contém este texto")
+    args = parser.parse_args()
+    report, path = run(args.out, args.only)
     for r in report["items"]:
         line = f"{r['status']:5} {r['id']}"
         print(line + (f"\n      motivo: {r['reason']}" if r["reason"] else ""))

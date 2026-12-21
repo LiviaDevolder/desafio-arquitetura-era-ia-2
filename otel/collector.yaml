@@ -1,0 +1,38 @@
+# Única porta de saída de telemetria: a aplicação exporta para cá, e só o Collector fala com o Jaeger.
+# A redação abaixo vale em qualquer ambiente, mesmo que a aplicação capture algo por engano.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  transform/redacao:
+    error_mode: propagate
+    trace_statements:
+      - context: span
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[aá]rio:\\s*)[^\\\\\"\\n]+", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "\\d{1,3}(\\.\\d{3})+,\\d{2}", "[VALOR]")'
+          - 'replace_pattern(name, "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
+          - 'replace_pattern(status.message, "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
+          - 'replace_pattern(status.message, "\\d{1,3}(\\.\\d{3})+,\\d{2}", "[VALOR]")'
+      - context: spanevent
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[aá]rio:\\s*)[^\\\\\"\\n]+", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "\\d{1,3}(\\.\\d{3})+,\\d{2}", "[VALOR]")'
+  batch:
+    timeout: 1s
+
+exporters:
+  otlphttp/jaeger:
+    endpoint: http://jaeger:4318
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/redacao, batch]
+      exporters: [otlphttp/jaeger]
